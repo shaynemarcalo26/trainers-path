@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainer's Path — Learn the Pokémon TCG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink-deep: #0B0E1F;
+    --ink: #10132A;
+    --ink-panel: #1B2040;
+    --ink-panel-2: #232a52;
+    --parchment: #F4EEDD;
+    --parchment-2: #ece2c6;
+    --ink-text: #241F14;
+    --text-light: #EDE9DC;
+    --text-muted: #9098B8;
+    --text-faint: #626a91;
+    --holo-a: #6FE7DD;
+    --holo-b: #B78CF0;
+    --holo-c: #F0899E;
+    --good: #5FA854;
+    --bad: #D9622B;
+
+    --c1: #A9A190; /* colorless */
+    --c2: #4F9153; /* grass */
+    --c3: #3E7CB1; /* water */
+    --c4: #D9622B; /* fire */
+    --c5: #55506B; /* darkness */
+    --c6: #8E5CB0; /* psychic */
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(ellipse 900px 500px at 15% -10%, rgba(111,231,221,0.10), transparent 60%),
+      radial-gradient(ellipse 800px 600px at 110% 10%, rgba(183,140,240,0.10), transparent 60%),
+      var(--ink-deep);
+    color: var(--text-light);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom: 80px;
+  }
+  h1,h2,h3,.display{ font-family:'Chakra Petch', sans-serif; letter-spacing:0.01em; }
+  .mono{ font-family:'JetBrains Mono', monospace; }
+
+  a{color:inherit;}
+  button{font-family:inherit;}
+  :focus-visible{ outline:3px solid var(--holo-a); outline-offset:2px; border-radius:4px; }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:0 20px; }
+
+  /* ---------- HEADER ---------- */
+  header.top{
+    padding:22px 20px 10px;
+    display:flex; align-items:center; justify-content:space-between;
+    max-width:920px; margin:0 auto;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand-badge{
+    width:30px; height:30px; border-radius:50%;
+    background: conic-gradient(from 180deg, var(--holo-a), var(--holo-b), var(--holo-c), var(--holo-a));
+    display:flex; align-items:center; justify-content:center;
+    font-size:14px;
+  }
+  .brand-name{ font-weight:700; font-size:15px; letter-spacing:0.04em; text-transform:uppercase; }
+  .brand-name span{ color: var(--text-muted); font-weight:500; text-transform:none; letter-spacing:0; font-size:12px; display:block; font-family:'Inter'; }
+
+  .overall-progress{ font-size:12px; color:var(--text-muted); text-align:right; }
+  .overall-progress b{ color:var(--text-light); }
+
+  /* ---------- HERO ---------- */
+  .hero{ padding: 28px 20px 8px; text-align:left; }
+  .hero .eyebrow{
+    display:inline-block; font-size:11px; letter-spacing:0.14em; text-transform:uppercase;
+    color: var(--holo-b); font-weight:600; margin-bottom:14px;
+  }
+  .hero h1{
+    font-size: clamp(30px, 7vw, 46px); line-height:1.05; margin:0 0 14px; font-weight:700;
+  }
+  .hero h1 em{ font-style:normal; background:linear-gradient(100deg, var(--holo-a), var(--holo-b) 45%, var(--holo-c)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .hero p.lede{ color:var(--text-muted); font-size:16px; line-height:1.6; max-width:56ch; margin:0 0 26px; }
+
+  /* ---------- PRIZE ROW (signature element) ---------- */
+  .prize-section{ padding: 4px 20px 30px; }
+  .prize-label{
+    font-size:12px; color:var(--text-faint); text-transform:uppercase; letter-spacing:0.12em;
+    margin-bottom:10px; display:flex; justify-content:space-between; align-items:baseline;
+  }
+  .prize-row{
+    display:flex; gap:10px; overflow-x:auto; padding:6px 2px 14px;
+    perspective: 800px;
+  }
+  .prize-card{
+    flex: 0 0 auto; width:58px; height:80px; position:relative;
+    transform-style:preserve-3d; transition: transform 0.7s cubic-bezier(.2,.9,.25,1);
+    cursor:pointer;
+  }
+  .prize-card.flipped{ transform: rotateY(180deg); }
+  .prize-face{
+    position:absolute; inset:0; border-radius:8px; backface-visibility:hidden;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    border:1px solid rgba(237,233,220,0.14);
+  }
+  .prize-face.back{
+    background:
+      repeating-linear-gradient(135deg, rgba(255,255,255,0.05) 0 2px, transparent 2px 8px),
+      linear-gradient(160deg, #232a52, #171b38);
+  }
+  .prize-face.back::after{
+    content:""; width:20px; height:20px; border-radius:50%;
+    background: conic-gradient(from 120deg, var(--holo-a), var(--holo-b), var(--holo-c), var(--holo-a));
+    opacity:0.85;
+  }
+  .prize-face.front{
+    transform: rotateY(180deg);
+    flex-direction:column; gap:2px;
+  }
+  .prize-face.front .ic{ font-size:20px; }
+  .prize-face.front .num{ font-size:9px; color:rgba(255,255,255,0.85); font-family:'JetBrains Mono'; }
+
+  /* ---------- TABS ---------- */
+  .tabs{
+    display:flex; gap:6px; overflow-x:auto; padding: 4px 20px 6px;
+    max-width:920px; margin:0 auto; scrollbar-width:thin;
+  }
+  .tab{
+    flex:0 0 auto; background:var(--ink-panel); border:1px solid rgba(237,233,220,0.08);
+    border-bottom:3px solid transparent; color:var(--text-muted);
+    padding:10px 14px; border-radius:10px 10px 0 0; font-size:13px; font-weight:600;
+    display:flex; align-items:center; gap:7px; cursor:pointer; white-space:nowrap;
+    transition: color .2s, background .2s;
+  }
+  .tab .n{ font-family:'JetBrains Mono'; font-size:11px; opacity:0.7; }
+  .tab.active{ background:var(--ink-panel-2); color:var(--text-light); }
+  .tab.locked{ opacity:0.4; cursor:not-allowed; }
+  .tab .lock{ font-size:11px; }
+
+  /* ---------- MODULE CONTENT ---------- */
+  main{ max-width:920px; margin:0 auto; padding: 18px 20px 0; }
+  .module-head{ margin-bottom: 22px; }
+  .module-head .tag{
+    display:inline-flex; align-items:center; gap:6px; font-size:11px; text-transform:uppercase;
+    letter-spacing:0.1em; font-weight:700; padding:4px 10px; border-radius:20px;
+    margin-bottom:10px;
+  }
+  .module-head h2{ font-size:26px; margin:0 0 6px; }
+  .module-head p{ color:var(--text-muted); margin:0; font-size:14.5px; max-width:60ch; }
+
+  .lesson-card{
+    background: var(--parchment);
+    color: var(--ink-text);
+    border-radius:14px;
+    margin-bottom:14px;
+    overflow:hidden;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.25);
+  }
+  .lesson-card .bar{ height:6px; }
+  .lesson-card .body{ padding:18px 20px 20px; }
+  .lesson-card h3{ margin:0 0 8px; font-size:16.5px; display:flex; align-items:center; gap:8px; }
+  .lesson-card p, .lesson-card li{ margin:0 0 8px; font-size:14.5px; line-height:1.62; color:#3a3324; }
+  .lesson-card ul{ margin:8px 0 0; padding-left:20px; }
+  .lesson-card li{ margin-bottom:6px; }
+  .lesson-card b{ color:#151107; }
+
+  /* ---------- QUIZ ---------- */
+  .quiz{
+    background: var(--ink-panel);
+    border-radius:16px; padding:22px 20px 24px; margin: 22px 0 26px;
+    border:1px solid rgba(237,233,220,0.07);
+  }
+  .quiz-head{ display:flex; align-items:center; gap:10px; margin-bottom:4px; }
+  .quiz-head h3{ margin:0; font-size:17px; }
+  .quiz p.sub{ color:var(--text-muted); font-size:13px; margin:2px 0 18px; }
+  .q-block{ margin-bottom: 20px; }
+  .q-block .q-text{ font-size:14.5px; font-weight:600; margin-bottom:10px; }
+  .q-options{ display:flex; flex-direction:column; gap:8px; }
+  .q-option{
+    text-align:left; background:var(--ink-panel-2); border:1px solid rgba(237,233,220,0.1);
+    color:var(--text-light); padding:11px 14px; border-radius:9px; font-size:13.5px;
+    cursor:pointer; display:flex; align-items:center; gap:10px; transition:border-color .15s, background .15s;
+  }
+  .q-option:hover{ border-color: rgba(237,233,220,0.3); }
+  .q-option .dot{ width:14px; height:14px; border-radius:50%; border:2px solid var(--text-faint); flex:0 0 auto; }
+  .q-option.selected{ border-color: var(--holo-b); background:#282f5c; }
+  .q-option.selected .dot{ border-color: var(--holo-b); background: var(--holo-b); }
+  .q-option.correct{ border-color: var(--good); background: rgba(95,168,84,0.14); }
+  .q-option.correct .dot{ background:var(--good); border-color:var(--good); }
+  .q-option.incorrect{ border-color: var(--bad); background: rgba(217,98,43,0.14); }
+  .q-option.incorrect .dot{ background:var(--bad); border-color:var(--bad); }
+  .q-option[disabled]{ cursor:default; }
+  .explain{ font-size:12.5px; color:var(--text-muted); margin-top:8px; padding-left:2px; }
+
+  .quiz-actions{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:6px; }
+  .btn{
+    border:none; padding:11px 20px; border-radius:9px; font-weight:700; font-size:13.5px;
+    cursor:pointer; color:#12142a; letter-spacing:0.01em; transition:transform .15s, filter .15s;
+  }
+  .btn:hover{ filter:brightness(1.08); }
+  .btn:active{ transform: scale(0.98); }
+  .btn.secondary{ background:transparent; color:var(--text-light); border:1px solid rgba(237,233,220,0.25); }
+  .quiz-result{ font-size:13.5px; font-weight:600; }
+  .quiz-result.pass{ color:var(--good); }
+  .quiz-result.fail{ color:#f0a582; }
+
+  .mastery{
+    text-align:center; padding:40px 20px; border-radius:16px; margin-top:10px;
+    background: linear-gradient(150deg, rgba(111,231,221,0.12), rgba(183,140,240,0.12), rgba(240,137,158,0.12));
+    border:1px solid rgba(237,233,220,0.15);
+  }
+  .mastery h2{ font-size:24px; margin:0 0 8px; }
+  .mastery p{ color:var(--text-muted); margin:0; }
+
+  footer{ text-align:center; padding:40px 20px 10px; color:var(--text-faint); font-size:12px; }
+
+  @media (max-width:520px){
+    .hero h1{ font-size: 30px; }
+    .prize-card{ width:50px; height:70px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition:none !important; animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="brand-badge">🎴</div>
+    <div class="brand-name">Trainer's Path<span>Pokémon TCG, from first turn to full mastery</span></div>
+  </div>
+  <div class="overall-progress" id="overallProgress"></div>
+</header>
+
+<section class="hero wrap">
+  <span class="eyebrow">A self-paced course</span>
+  <h1>Take all <em>6 prizes</em>,<br>and you've learned the game.</h1>
+  <p class="lede">In a real match, you win by taking six Prize cards. Here, each Prize card is a stage of the game itself — flip all six and you'll understand the Pokémon TCG from the ground up to real deckbuilding strategy.</p>
+</section>
+
+<section class="prize-section wrap">
+  <div class="prize-label"><span>Your prize pile</span><span id="prizeCount" class="mono">0 / 6 taken</span></div>
+  <div class="prize-row" id="prizeRow"></div>
+</section>
+
+<nav class="tabs" id="tabs"></nav>
+
+<main id="moduleContent"></main>
+
+<footer>Built for learning — not affiliated with The Pokémon Company or Nintendo.</footer>
+
+<script>
+(function(){
+
+  const modules = [
+    {
+      key:'c1', color:'var(--c1)', icon:'⚪',
+      title:'First Steps',
+      tagline:'What the Pokémon TCG actually is, and how to read a card.',
+      lessons:[
+        {
+          h:'What is the Pokémon TCG?',
+          body:`<p>The Pokémon Trading Card Game is a two-player battle game. Each player builds a 60-card deck ahead of time, then uses it to knock out the other player's Pokémon.</p>
+          <p>You win by doing <b>any one</b> of these:</p>
+          <ul>
+            <li>Take all of your <b>Prize cards</b> (there are 6, explained below)</li>
+            <li>Knock out all of your opponent's Pokémon, leaving them with none in play</li>
+            <li>Your opponent can't draw a card on their turn because their deck is empty</li>
+          </ul>`
+        },
+        {
+          h:'The three card types',
+          body:`<ul>
+            <li><b>Pokémon cards</b> — the creatures that battle for you. Each has HP, one or more attacks, and sometimes a special Ability.</li>
+            <li><b>Trainer cards</b> — Items, Supporters, and Stadiums that support your strategy: drawing cards, healing, searching your deck, disrupting your opponent, and more.</li>
+            <li><b>Energy cards</b> — the fuel for attacks. Basic Energy comes in types that match Pokémon types (Fire, Water, Grass, and so on); Special Energy cards add extra effects on top of providing energy.</li>
+          </ul>`
+        },
+        {
+          h:'Reading a Pokémon card',
+          body:`<p>Every Pokémon card packs in the same core information:</p>
+          <ul>
+            <li><b>Name & HP</b> — top of the card. HP is how much damage it can take before being Knocked Out.</li>
+            <li><b>Stage</b> — Basic, Stage 1, or Stage 2. Tells you if it evolves, and from what.</li>
+            <li><b>Attacks</b> — each shows an Energy cost (as icons), a name, and damage dealt.</li>
+            <li><b>Weakness & Resistance</b> — bottom corner. These change how much damage the Pokémon takes from certain types.</li>
+            <li><b>Retreat Cost</b> — how much Energy you must discard to swap this Pokémon out of the Active Spot.</li>
+          </ul>`
+        }
+      ],
+      quiz:[
+        {q:'What are the three types of cards found in a Pokémon TCG deck?', opts:['Pokémon, Trainer, and Energy','Fire, Water, and Grass','Basic, Rare, and Holo','Attack, Defense, and Support'], correct:0, ex:'Every deck is built from these three card types in different ratios.'},
+        {q:"What does a Pokémon's HP represent?", opts:['How much damage it can take before being Knocked Out','How fast it can attack','How many Energy cards it needs to attack','Its retreat cost'], correct:0, ex:'Once damage counters on a Pokémon reach or exceed its HP, it is Knocked Out.'},
+        {q:"Which part of a card tells you whether it evolves from something else?", opts:['The Stage','The HP number','The Weakness','The Retreat Cost'], correct:0, ex:'Basic, Stage 1, and Stage 2 describe where a Pokémon sits in its evolution line.'}
+      ]
+    },
+    {
+      key:'c2', color:'var(--c2)', icon:'🍃',
+      title:'Building Your Deck',
+      tagline:'The rules every deck has to follow before a game even starts.',
+      lessons:[
+        {
+          h:'The 60-card deck',
+          body:`<p>Every deck contains exactly <b>60 cards</b> — no more, no fewer. There's no required split between Pokémon, Trainer, and Energy cards; you decide the mix based on your strategy.</p>`
+        },
+        {
+          h:'The 4-copy rule',
+          body:`<p>You can include up to <b>4 copies</b> of any card that shares the same name — with one exception: <b>Basic Energy cards are unlimited</b>. You could legally run 20 Basic Fire Energy in one deck if you wanted to.</p>`
+        },
+        {
+          h:'Basic vs. Evolution Pokémon',
+          body:`<p>A deck needs <b>Basic Pokémon</b> to actually start a game — you can never begin with an Evolution card in play, since Evolutions must be played on top of a matching Basic (or Stage 1) already on the field.</p>
+          <p>An evolution line looks like <b>Basic → Stage 1 → Stage 2</b>. Each step usually gets stronger, but costs a turn and a matching card to pull off — so decks need to balance power against consistency.</p>`
+        },
+        {
+          h:'A common starting recipe',
+          body:`<p>There's no single correct ratio, but many beginner-friendly decks land somewhere around <b>15–20 Pokémon</b>, <b>10–15 Energy</b>, and the rest as Trainer cards. Faster, more aggressive decks often run fewer Energy; card-heavy strategy decks often run more Trainers.</p>`
+        }
+      ],
+      quiz:[
+        {q:'How many cards make up a legal Pokémon TCG deck?', opts:['60','52','40','100'], correct:0, ex:'Deck size is fixed at exactly 60 cards in every format.'},
+        {q:'How many copies of a named card (other than Basic Energy) can you play?', opts:['Up to 4','Only 1','Up to 2','Unlimited'], correct:0, ex:'The 4-copy rule applies to every card by name, except Basic Energy.'},
+        {q:'What must every deck include so you can actually start the game?', opts:['At least one Basic Pokémon','At least one Stadium card','Six different Energy types','A Stage 2 Pokémon'], correct:0, ex:"You always begin the game with a Basic Pokémon as your Active — Evolutions can't be played until later."}
+      ]
+    },
+    {
+      key:'c3', color:'var(--c3)', icon:'💧',
+      title:'The Battlefield',
+      tagline:'Every zone in the game, and how a match is set up.',
+      lessons:[
+        {
+          h:'The zones of play',
+          body:`<ul>
+            <li><b>Deck</b> — your face-down draw pile</li>
+            <li><b>Hand</b> — cards only you can see</li>
+            <li><b>Active Spot</b> — the one Pokémon currently battling</li>
+            <li><b>Bench</b> — up to 5 more Pokémon waiting in reserve</li>
+            <li><b>Discard Pile</b> — used or Knocked Out cards, face up</li>
+            <li><b>Prize cards</b> — 6 cards set aside at the start, face down</li>
+          </ul>`
+        },
+        {
+          h:'Setting up a game',
+          body:`<p>Both players shuffle and draw 7 cards. If your opening hand has no Basic Pokémon, you reveal it (a "mulligan"), reshuffle it back in, and draw a fresh 7 — while your opponent may draw an extra card as compensation.</p>
+          <p>You then place one Basic Pokémon face-down as your Active Pokémon, put any other Basics on your Bench, and set aside the top <b>6 cards of your deck</b> as Prize cards, left face-down until needed.</p>`
+        },
+        {
+          h:'Why Prize cards matter',
+          body:`<p>Whenever you Knock Out an opponent's Pokémon, you take one of <b>your own</b> Prize cards into your hand. Take all 6, and win the game (as long as you still have a Pokémon in play) — this is why Prize cards work as this course's own progress tracker.</p>`
+        }
+      ],
+      quiz:[
+        {q:'How many Prize cards does each player set aside at the start?', opts:['6','5','4','3'], correct:0, ex:'Six face-down cards, taken one at a time as you score Knock Outs.'},
+        {q:"What's the maximum number of Pokémon you can have on your Bench?", opts:['5','6','4','3'], correct:0, ex:'Combined with your one Active Pokémon, that\'s up to 6 Pokémon in play at once.'},
+        {q:"What happens immediately after you Knock Out an opponent's Pokémon?", opts:['You take one of your own Prize cards','You draw two extra cards','You gain a free Energy card','Your opponent skips their next turn'], correct:0, ex:'Prize cards are taken one at a time, right after a Knock Out.'}
+      ]
+    },
+    {
+      key:'c4', color:'var(--c4)', icon:'🔥',
+      title:'Taking Your Turn',
+      tagline:'What you can — and can\'t — do once it\'s your move.',
+      lessons:[
+        {
+          h:'The shape of a turn',
+          body:`<p>Each turn starts with drawing a card. After that, you can do the following <b>in any order, any number of times</b> (unless noted): play Item cards, attach one Basic Energy card, evolve a Pokémon (once per Pokémon, and never the turn it entered play), use Abilities, and retreat your Active Pokémon.</p>
+          <p>You may play only <b>one Supporter card per turn</b>. Attacking ends your turn immediately.</p>`
+        },
+        {
+          h:'Attacking',
+          body:`<p>To attack, you pay its Energy cost by having the right Energy attached to that Pokémon — the icons on the card tell you exactly what's required. The attack then resolves: usually dealing damage, sometimes with an added effect (like adding a status condition).</p>`
+        },
+        {
+          h:'Retreating',
+          body:`<p>Don't like your matchup in the Active Spot? You can <b>retreat</b> by discarding Energy equal to that Pokémon's Retreat Cost, then swapping in a Bench Pokémon. You can only retreat <b>once per turn</b>, and never while your Active Pokémon has a status condition like Asleep or Paralyzed.</p>`
+        }
+      ],
+      quiz:[
+        {q:'How many Basic Energy cards can you normally attach per turn?', opts:['1','2','3','Unlimited'], correct:0, ex:"One per turn is the standard rule — some card effects can bend this, but it's the baseline."},
+        {q:'What action ends your turn?', opts:['Attacking','Drawing your card for turn','Attaching an Energy card','Retreating'], correct:0, ex:'Everything else can happen freely before you commit to an attack.'},
+        {q:'How many Supporter cards can you play in a single turn?', opts:['1','2','3','Unlimited'], correct:0, ex:'The one-Supporter-per-turn rule is one of the most important limits in the game.'}
+      ]
+    },
+    {
+      key:'c5', color:'var(--c5)', icon:'🌀',
+      title:'Battle Mechanics',
+      tagline:'Weakness, resistance, and the status conditions that turn the tide.',
+      lessons:[
+        {
+          h:'Weakness',
+          body:`<p>If an attacker's type matches a defending Pokémon's <b>Weakness</b>, the attack typically deals <b>double damage</b>. This single rule can end a fight far faster than the raw damage number on the card suggests.</p>`
+        },
+        {
+          h:'Resistance',
+          body:`<p>Some Pokémon list a <b>Resistance</b> to a specific type. If the attacker matches it, incoming damage is usually reduced by <b>30</b>. Fewer cards have Resistance than Weakness, so it's a smaller effect overall — but it can matter a lot in a close race.</p>`
+        },
+        {
+          h:'Status conditions',
+          body:`<ul>
+            <li><b>Asleep</b> — flip a coin between turns; tails means it stays Asleep and can't attack or retreat</li>
+            <li><b>Paralyzed</b> — can't attack or retreat until your next turn</li>
+            <li><b>Poisoned</b> — takes damage between turns, every turn, until healed or Knocked Out</li>
+            <li><b>Burned</b> — takes damage between turns, plus a coin flip that can end the Burn</li>
+            <li><b>Confused</b> — flip a coin to attack; on tails, the attack fails and it hurts itself instead</li>
+          </ul>`
+        }
+      ],
+      quiz:[
+        {q:"What does an attacker's Weakness match typically do to damage?", opts:['Doubles it','Reduces it by 30','Prevents the attack entirely','Heals the defender'], correct:0, ex:'Weakness is one of the biggest damage swings in the whole game.'},
+        {q:'Resistance typically reduces incoming damage by how much?', opts:['30','10','Half','100'], correct:0, ex:"It's a flat reduction, and only applies when the attacking type matches."},
+        {q:"Which status condition stops a Pokémon from attacking or retreating until your opponent's next turn?", opts:['Paralyzed','Poisoned','Burned','Confused'], correct:0, ex:'Paralysis is temporary but total — no attacking, no retreating, until it clears.'}
+      ]
+    },
+    {
+      key:'c6', color:'var(--c6)', icon:'🔮',
+      title:'Trainers & Strategy',
+      tagline:'Where deckbuilding, prize math, and real strategy live.',
+      lessons:[
+        {
+          h:'The three Trainer subtypes',
+          body:`<ul>
+            <li><b>Item</b> — play as many as you want and can afford, in a single turn</li>
+            <li><b>Supporter</b> — only one per turn, but usually far more powerful</li>
+            <li><b>Stadium</b> — stays in play affecting <b>both</b> players until replaced by another Stadium</li>
+          </ul>`
+        },
+        {
+          h:'Abilities vs. attacks',
+          body:`<p><b>Abilities</b> are passive or activatable effects that usually don't cost Energy and aren't limited to "one attack per turn" — some can be used repeatedly. <b>Attacks</b> always cost Energy and always end your turn. Knowing which is which changes how aggressively you can play a card.</p>`
+        },
+        {
+          h:'Thinking in Prize cards',
+          body:`<p>Every Knock Out matters differently depending on how many Prizes it gives up. Big, powerful Pokémon (like those marked ex, V, or GX) often hand over <b>2 Prize cards</b> instead of 1 when Knocked Out. A player can "win" board control by trading away small Pokémon for a big one, and still lose the Prize race.</p>`
+        },
+        {
+          h:'Deck archetypes',
+          body:`<p>Most decks lean toward one of a few strategic identities:</p>
+          <ul>
+            <li><b>Aggro</b> — fast, direct damage to close the game quickly</li>
+            <li><b>Control</b> — disruption and denial that slows the opponent down</li>
+            <li><b>Combo / Engine</b> — set-up turns that build toward one overwhelming play</li>
+          </ul>
+          <p>Strong deckbuilding balances raw power against <b>consistency</b> — how reliably your deck draws the cards it actually needs.</p>`
+        }
+      ],
+      quiz:[
+        {q:'How many Supporter cards can you play per turn?', opts:['1','Unlimited','2','0 — they take a full turn'], correct:0, ex:'Same limit as before — it applies across the whole game, not just early turns.'},
+        {q:'Which Trainer subtype stays in play and affects both players?', opts:['Stadium','Item','Supporter','Energy'], correct:0, ex:"A Stadium sticks around until someone plays a new one — friend or foe."},
+        {q:'Why can Knocking Out a Pokémon ex be risky in terms of prize math?', opts:['It can hand the opponent 2 Prize cards instead of 1','It heals the opponent\'s whole Bench','It forces you to draw fewer cards','It costs extra Energy to attack it'], correct:0, ex:'Trading your small Pokémon for their big one can still lose you the Prize race.'}
+      ]
+    }
+  ];
+
+  const state = {
+    active: 0,
+    unlocked: 0,
+    completed: new Set(),
+    quiz: modules.map(m => ({ selected: Array(m.quiz.length).fill(null), submitted:false, score:0 }))
+  };
+
+  const prizeRowEl = document.getElementById('prizeRow');
+  const prizeCountEl = document.getElementById('prizeCount');
+  const tabsEl = document.getElementById('tabs');
+  const contentEl = document.getElementById('moduleContent');
+  const overallEl = document.getElementById('overallProgress');
+
+  function renderOverall(){
+    overallEl.innerHTML = `<b>${state.completed.size}</b> / ${modules.length} stages learned`;
+  }
+
+  function renderPrizeRow(){
+    prizeRowEl.innerHTML = '';
+    modules.forEach((m, i) => {
+      const flipped = state.completed.has(i);
+      const card = document.createElement('div');
+      card.className = 'prize-card' + (flipped ? ' flipped' : '');
+      card.title = m.title;
+      card.innerHTML = `
+        <div class="prize-face back"></div>
+        <div class="prize-face front" style="background:${m.color}20; border-color:${m.color}80;">
+          <span class="ic">${m.icon}</span>
+          <span class="num">${flipped ? 'TAKEN' : ''}</span>
+        </div>`;
+      card.addEventListener('click', () => { if (i <= state.unlocked) selectModule(i); });
+      prizeRowEl.appendChild(card);
+    });
+    prizeCountEl.textContent = `${state.completed.size} / ${modules.length} taken`;
+  }
+
+  function renderTabs(){
+    tabsEl.innerHTML = '';
+    modules.forEach((m, i) => {
+      const locked = i > state.unlocked;
+      const tab = document.createElement('button');
+      tab.className = 'tab' + (i === state.active ? ' active' : '') + (locked ? ' locked' : '');
+      tab.style.borderBottomColor = i === state.active ? m.color : 'transparent';
+      tab.innerHTML = `<span class="n">${i+1}</span> ${m.icon} ${m.title} ${locked ? '<span class="lock">🔒</span>' : (state.completed.has(i) ? '✓' : '')}`;
+      tab.disabled = locked;
+      tab.addEventListener('click', () => selectModule(i));
+      tabsEl.appendChild(tab);
+    });
+  }
+
+  function selectModule(i){
+    state.active = i;
+    renderTabs();
+    renderModule();
+    window.scrollTo({ top: contentEl.offsetTop - 10, behavior: 'smooth' });
+  }
+
+  function renderModule(){
+    const i = state.active;
+    const m = modules[i];
+    const qs = state.quiz[i];
+
+    let lessonsHtml = m.lessons.map(l => `
+      <div class="lesson-card">
+        <div class="bar" style="background:${m.color};"></div>
+        <div class="body">
+          <h3>${l.h}</h3>
+          ${l.body}
+        </div>
+      </div>
+    `).join('');
+
+    let questionsHtml = m.quiz.map((q, qi) => {
+      const sel = qs.selected[qi];
+      const optsHtml = q.opts.map((opt, oi) => {
+        let cls = 'q-option';
+        if (qs.submitted) {
+          if (oi === q.correct) cls += ' correct';
+          else if (oi === sel) cls += ' incorrect';
+        } else if (sel === oi) {
+          cls += ' selected';
+        }
+        return `<button class="${cls}" data-qi="${qi}" data-oi="${oi}" ${qs.submitted ? 'disabled' : ''}>
+          <span class="dot"></span><span>${opt}</span>
+        </button>`;
+      }).join('');
+      const explain = qs.submitted ? `<div class="explain">${sel === q.correct ? '✓ Correct — ' : (sel === null ? '' : '✗ ') }${q.ex}</div>` : '';
+      return `<div class="q-block">
+        <div class="q-text">${qi+1}. ${q.q}</div>
+        <div class="q-options">${optsHtml}</div>
+        ${explain}
+      </div>`;
+    }).join('');
+
+    const passThreshold = Math.ceil(m.quiz.length * 0.66);
+    const passed = qs.submitted && qs.score >= passThreshold;
+    const isLast = i === modules.length - 1;
+
+    let actionsHtml = '';
+    if (!qs.submitted) {
+      actionsHtml = `<button class="btn" id="submitQuiz" style="background:${m.color};">Check my answers</button>`;
+    } else if (passed) {
+      actionsHtml = `<span class="quiz-result pass">✓ ${qs.score}/${m.quiz.length} correct — stage complete!</span>` +
+        (isLast ? '' : `<button class="btn" id="nextModule" style="background:${m.color};">Continue to next stage →</button>`);
+    } else {
+      actionsHtml = `<span class="quiz-result fail">${qs.score}/${m.quiz.length} correct — review and try again</span>
+        <button class="btn secondary" id="retryQuiz">Try again</button>`;
+    }
+
+    contentEl.innerHTML = `
+      <div class="module-head">
+        <span class="tag" style="background:${m.color}25; color:${m.color};">${m.icon} Stage ${i+1} of ${modules.length}</span>
+        <h2>${m.title}</h2>
+        <p>${m.tagline}</p>
+      </div>
+      ${lessonsHtml}
+      <div class="quiz">
+        <div class="quiz-head"><h3>Battle Check</h3></div>
+        <p class="sub">Get ${passThreshold} of ${m.quiz.length} right to take this Prize card.</p>
+        ${questionsHtml}
+        <div class="quiz-actions">${actionsHtml}</div>
+      </div>
+      ${(isLast && passed) ? `<div class="mastery"><h2>🏆 All six Prizes taken.</h2><p>You've gone from "what's in the deck" to prize-trade math. Revisit any stage any time from the tabs above — real mastery comes from playing.</p></div>` : ''}
+    `;
+
+    if (!qs.submitted) {
+      contentEl.querySelectorAll('.q-option').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const qi = parseInt(btn.dataset.qi, 10);
+          const oi = parseInt(btn.dataset.oi, 10);
+          qs.selected[qi] = oi;
+          renderModule();
+        });
+      });
+      const submitBtn = document.getElementById('submitQuiz');
+      if (submitBtn) submitBtn.addEventListener('click', () => submitQuiz(i));
+    } else {
+      const nextBtn = document.getElementById('nextModule');
+      if (nextBtn) nextBtn.addEventListener('click', () => selectModule(i+1));
+      const retryBtn = document.getElementById('retryQuiz');
+      if (retryBtn) retryBtn.addEventListener('click', () => {
+        state.quiz[i] = { selected: Array(m.quiz.length).fill(null), submitted:false, score:0 };
+        renderModule();
+      });
+    }
+  }
+
+  function submitQuiz(i){
+    const m = modules[i];
+    const qs = state.quiz[i];
+    if (qs.selected.some(s => s === null)) {
+      alert('Answer every question before checking.');
+      return;
+    }
+    let score = 0;
+    qs.selected.forEach((sel, qi) => { if (sel === m.quiz[qi].correct) score++; });
+    qs.score = score;
+    qs.submitted = true;
+    const passThreshold = Math.ceil(m.quiz.length * 0.66);
+    if (score >= passThreshold) {
+      state.completed.add(i);
+      state.unlocked = Math.max(state.unlocked, i + 1);
+    }
+    renderPrizeRow();
+    renderTabs();
+    renderOverall();
+    renderModule();
+  }
+
+  // init
+  renderPrizeRow();
+  renderTabs();
+  renderModule();
+  renderOverall();
+
+})();
+</script>
+</body>
+</html>
